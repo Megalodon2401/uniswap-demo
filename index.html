@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Uniswap</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap">
+<style>
+/* Layout: navy masthead band with search, then a filterable shelf of listing cards; dialogs carry detail, booking and forms. */
+:root {
+  --bg: #f4f6fb; --surface: #ffffff; --ink: #13294b; --muted: #55657f; --line: #d8dfec;
+  --accent: #c9410f; --on-accent: #ffffff; --accent-soft: #fde8de;
+  --band: #13294b; --band-ink: #ffffff; --band-muted: #b9c6dd; --band-line: #2f466d;
+  --good: #1c7448; --good-soft: #dff3e8; --warn: #8a5a00; --warn-soft: #fff0cc;
+  --tile-a: #e4ecfb; --tile-b: #fdeadf; --tile-c: #e3f3ea; --tile-d: #f1e9fb;
+  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
+  --body: "DM Sans", "Helvetica Neue", Arial, sans-serif;
+  --r: 14px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0c1422; --surface: #152034; --ink: #e9eef8; --muted: #9cabc5; --line: #2a3a58;
+  --accent: #ff7d4f; --on-accent: #220c02; --accent-soft: #3a2118;
+  --band: #0f1b30; --band-ink: #f2f5fb; --band-muted: #a6b4cd; --band-line: #2a3a58;
+  --good: #63d39a; --good-soft: #163526; --warn: #f2c35b; --warn-soft: #3a2e10;
+  --tile-a: #1c2c4a; --tile-b: #3a2419; --tile-c: #173326; --tile-d: #2a2242;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0c1422; --surface: #152034; --ink: #e9eef8; --muted: #9cabc5; --line: #2a3a58;
+  --accent: #ff7d4f; --on-accent: #220c02; --accent-soft: #3a2118;
+  --band: #0f1b30; --band-ink: #f2f5fb; --band-muted: #a6b4cd; --band-line: #2a3a58;
+  --good: #63d39a; --good-soft: #163526; --warn: #f2c35b; --warn-soft: #3a2e10;
+  --tile-a: #1c2c4a; --tile-b: #3a2419; --tile-c: #173326; --tile-d: #2a2242;
+  color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5 }
+h1, h2, h3 { font-family: var(--display); line-height: 1.1; margin: 0; text-wrap: balance }
+p { margin: 0 }
+button, input, select, textarea { font: inherit; color: inherit }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+
+/* masthead */
+.band { background: var(--band); color: var(--band-ink) }
+.top { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; padding-block: 14px }
+.logo { font-family: var(--display); font-weight: 700; font-size: 1.35rem; color: var(--band-ink); text-decoration: none; display: flex; align-items: center; gap: 8px }
+.logo i { width: 22px; height: 22px; border: 3px solid var(--accent); border-radius: 5px; transform: rotate(45deg); display: block }
+.nav { display: flex; gap: 4px; flex-wrap: wrap; margin-right: auto }
+.nav a { color: var(--band-muted); text-decoration: none; padding: 6px 10px; border-radius: 8px; font-weight: 500 }
+.nav a[aria-current="page"] { color: var(--band-ink); background: var(--band-line) }
+.who { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+.who span { color: var(--band-muted); font-size: .9rem }
+.hero { padding-block: 28px 36px; display: grid; gap: 18px; max-width: 760px }
+.hero h1 { font-size: clamp(2rem, 6vw, 3.4rem); font-weight: 700; letter-spacing: -.02em }
+.hero h1 em { font-style: normal; color: var(--accent) }
+:root .band .hero h1 em { color: #ff8a5c }
+.hero p { color: var(--band-muted); font-size: 1.08rem; max-width: 58ch }
+.search { display: flex; gap: 8px; flex-wrap: wrap }
+.search input { flex: 1 1 220px; min-width: 0; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--band-line); background: var(--surface); color: var(--ink) }
+.facts { display: flex; gap: 8px 22px; flex-wrap: wrap; padding: 0; margin: 0; list-style: none; color: var(--band-muted); font-size: .92rem }
+.facts b { color: var(--band-ink); font-weight: 600 }
+
+/* buttons, chips */
+.btn { border: 1px solid transparent; background: var(--accent); color: var(--on-accent); padding: 10px 16px; border-radius: 10px; font-weight: 600; cursor: pointer }
+.btn:hover { filter: brightness(1.08) }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line) }
+.band .btn.ghost { color: var(--band-ink); border-color: var(--band-line) }
+.btn.small { padding: 6px 12px; font-size: .9rem }
+.chips { display: flex; gap: 8px; flex-wrap: wrap }
+.chip { border: 1px solid var(--line); background: var(--surface); padding: 6px 12px; border-radius: 999px; cursor: pointer; font-size: .92rem; font-weight: 500 }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink) }
+.pill { display: inline-block; font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent) }
+.pill.good { background: var(--good-soft); color: var(--good) }
+.pill.warn { background: var(--warn-soft); color: var(--warn) }
+
+/* browse */
+main { padding-block: 28px 56px; display: grid; gap: 28px }
+.filters { display: grid; gap: 12px }
+.filters .row { display: flex; gap: 10px 16px; flex-wrap: wrap; align-items: center; justify-content: space-between }
+.filters label { color: var(--muted); font-size: .9rem; display: flex; gap: 8px; align-items: center }
+select, .field input, .field textarea { padding: 9px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); width: 100% }
+.filters select { width: auto }
+.count { color: var(--muted); font-size: .92rem }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 0; text-align: left; cursor: pointer; display: grid; grid-template-rows: auto 1fr; overflow: hidden; min-width: 0 }
+.card:hover { border-color: var(--ink) }
+.tile { height: 104px; display: grid; place-items: center; position: relative }
+.tile svg { width: 46px; height: 46px; stroke: var(--ink); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
+.tile .pill { position: absolute; top: 10px; left: 10px }
+.t0 { background: var(--tile-a) } .t1 { background: var(--tile-b) } .t2 { background: var(--tile-c) } .t3 { background: var(--tile-d) }
+.card .body { padding: 12px 14px 14px; display: grid; gap: 6px; align-content: start }
+.card h3 { font-size: 1.05rem; font-weight: 700 }
+.price { font-family: var(--display); font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums }
+.price small { font-family: var(--body); font-weight: 400; color: var(--muted); font-size: .85rem }
+.meta { color: var(--muted); font-size: .88rem; overflow-wrap: anywhere }
+.empty { border: 1px dashed var(--line); border-radius: var(--r); padding: 28px; text-align: center; color: var(--muted) }
+.note { color: var(--muted); font-size: .88rem }
+
+/* how + rules */
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px }
+.step { border-top: 3px solid var(--ink); padding-top: 12px; display: grid; gap: 6px }
+.step .n { font-family: var(--display); font-weight: 700; color: var(--accent) }
+.step h3 { font-size: 1.15rem }
+.step p, .rules li { color: var(--muted) }
+.section h2 { font-size: 1.7rem; margin-bottom: 16px }
+.rules { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px 22px }
+.rules ol { margin: 0; padding-left: 1.2em; display: grid; gap: 10px; max-width: 70ch }
+.rules li b { color: var(--ink) }
+
+/* my items */
+.list { display: grid; gap: 10px }
+.rowitem { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: flex; gap: 10px 16px; flex-wrap: wrap; align-items: center; justify-content: space-between }
+.rowitem > div { min-width: 0; display: grid; gap: 2px }
+.rowitem .acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center }
+.stars button { background: none; border: 0; cursor: pointer; font-size: 1.3rem; color: var(--line); padding: 0 2px }
+.stars button.on { color: var(--accent) }
+
+/* dialog */
+dialog { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); padding: 0; width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 48px) }
+dialog::backdrop { background: rgba(8, 14, 28, .6) }
+.dlg { padding: 22px; display: grid; gap: 14px }
+.dlg h2 { font-size: 1.5rem }
+.dlg .head { display: flex; justify-content: space-between; gap: 12px; align-items: start }
+.x { background: none; border: 0; font-size: 1.5rem; line-height: 1; cursor: pointer; color: var(--muted); padding: 2px 6px }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; font-size: .95rem }
+.kv dt { color: var(--muted) } .kv dd { margin: 0; overflow-wrap: anywhere }
+.field { display: grid; gap: 4px; font-size: .9rem; color: var(--muted); min-width: 0 }
+.field input, .field select, .field textarea { color: var(--ink); font-size: 1rem }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px }
+.quote { background: var(--bg); border-radius: 10px; padding: 12px 14px; display: grid; gap: 4px; font-variant-numeric: tabular-nums }
+.quote div { display: flex; justify-content: space-between; gap: 12px }
+.quote .tot { font-weight: 600; border-top: 1px solid var(--line); padding-top: 6px; margin-top: 2px }
+.err { color: var(--accent); font-size: .9rem; font-weight: 500 }
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-weight: 500; max-width: calc(100vw - 32px); z-index: 20 }
+footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; padding-block: 20px 28px }
+</style>
+</head>
+<body>
+
+<div class="band">
+  <div class="wrap">
+    <div class="top">
+      <a class="logo" href="#browse"><i></i>Uniswap</a>
+      <nav class="nav" aria-label="Main">
+        <a href="#browse" data-nav="browse">Browse</a>
+        <a href="#how" data-nav="how">How it works</a>
+        <a href="#mine" data-nav="mine">My items</a>
+      </nav>
+      <div class="who" id="who"></div>
+    </div>
+    <div class="hero" id="hero">
+      <h1>Borrow it from a classmate. <em>Skip buying it.</em></h1>
+      <p>Textbooks, calculators, bikes, mini fridges and tools, lent and rented between verified UIUC students. Pick up on campus, return it when you're done.</p>
+      <form class="search" id="searchForm">
+        <input id="q" type="search" placeholder="Search: TI-84, MATH 241, bike, drill…" aria-label="Search listings">
+        <button class="btn" type="submit">Search</button>
+      </form>
+      <ul class="facts">
+        <li><b>illinois.edu only</b> · every account verified</li>
+        <li><b>Two-way ratings</b> after each return</li>
+        <li><b>Campus pickup</b> at public spots</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <section id="view-browse">
+    <div class="filters">
+      <div class="chips" id="modeChips" role="group" aria-label="Deal type"></div>
+      <div class="chips" id="catChips" role="group" aria-label="Category"></div>
+      <div class="row">
+        <span class="count" id="count"></span>
+        <label>Sort
+          <select id="sort">
+            <option value="new">Newest</option>
+            <option value="low">Price: low to high</option>
+            <option value="top">Top rated owners</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div class="grid" id="grid" style="margin-top:16px"></div>
+    <p class="note" style="margin-top:14px">Listings from other students here are examples for the demo. Anything you list is saved in this browser.</p>
+  </section>
+
+  <section id="view-how" hidden>
+    <div class="section">
+      <h2>How it works</h2>
+      <div class="cols">
+        <div class="step"><span class="n">Step 1</span><h3>Verify your Illinois email</h3><p>Sign in with your NetID address. Only illinois.edu accounts can list or rent, so everyone you meet is a current student.</p></div>
+        <div class="step"><span class="n">Step 2</span><h3>Find it or list it</h3><p>Search by item or course number. Owners set a daily, weekly or semester rate, a refundable deposit and a pickup spot.</p></div>
+        <div class="step"><span class="n">Step 3</span><h3>Pick dates and meet up</h3><p>Send a request with your dates and see the full cost up front. Exchange at a public campus spot like the Illini Union or Grainger.</p></div>
+        <div class="step"><span class="n">Step 4</span><h3>Return and rate</h3><p>Hand it back on time, get your deposit back, and rate each other. Ratings show on every listing.</p></div>
+      </div>
+    </div>
+    <div class="section" style="margin-top:36px">
+      <h2>Rental rules</h2>
+      <div class="rules">
+        <ol>
+          <li><b>Students only.</b> One account per illinois.edu address. Listings from unverified accounts are never shown.</li>
+          <li><b>Price is what's listed.</b> The rate and deposit on the listing are final. No extra fees at pickup.</li>
+          <li><b>Deposits are refundable.</b> The owner returns the full deposit when the item comes back in the condition it left in.</li>
+          <li><b>Return on the agreed date.</b> Need longer? Ask the owner before the end date. Late returns are charged the daily rate.</li>
+          <li><b>Check it together.</b> Look the item over at pickup and at return. Note existing wear in the chat before you leave.</li>
+          <li><b>Meet in public.</b> Use a campus spot during the day: Illini Union, Grainger Library, the ARC, ISR lobby or the Main Library.</li>
+          <li><b>Damage or loss.</b> The renter covers repair or replacement up to the item's listed value, starting with the deposit.</li>
+          <li><b>No prohibited items.</b> Nothing banned by the Student Code or University Housing: no weapons, alcohol, prescription drugs or i-cards.</li>
+          <li><b>Report problems.</b> Flag a listing or a no-show. Students with repeated reports or low ratings lose access.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-mine" hidden>
+    <div class="section"><h2>My rentals</h2><div class="list" id="myRentals"></div></div>
+    <div class="section" style="margin-top:32px"><h2>My listings</h2><div class="list" id="myListings"></div></div>
+  </section>
+</main>
+
+<footer><div class="wrap">Uniswap is a student project prototype and is not affiliated with or endorsed by the University of Illinois or Uniswap Labs. No emails or payments are sent in this demo.</div></footer>
+
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+(function () {
+  var CATS = ['Textbooks', 'Calculators', 'Bikes', 'Appliances', 'Tools', 'Electronics', 'Other'];
+  var MODES = { all: 'All', borrow: 'Borrow free', rent: 'Rent', lease: 'Semester lease' };
+  var SPOTS = ['Illini Union', 'Grainger Library', 'Main Library', 'ARC front desk', 'ISR lobby', 'Siebel Center atrium', 'Ikenberry Commons'];
+  var ICONS = {
+    Textbooks: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 0 2 2h13v-4"/><path d="M9 8h6"/>',
+    Calculators: '<rect x="5" y="2.5" width="14" height="19" rx="2"/><rect x="8" y="5.5" width="8" height="3.5"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 17h.01M12 17h.01M15.5 17h.01" stroke-width="2.4"/>',
+    Bikes: '<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h5l3 8M10 8l3 8M8.5 6H12M15 8l-1-3h2"/>',
+    Appliances: '<rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M6 10h12M9 5.5v2M9 13v3"/>',
+    Tools: '<path d="M14 4l6 6-2 2-6-6z"/><path d="M13 9l-9 9 2 2 9-9"/>',
+    Electronics: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',
+    Other: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'
+  };
+  var SEED = [
+    { id: 's1', title: 'TI-84 Plus CE graphing calculator', cat: 'Calculators', mode: 'rent', price: 2, per: 'day', deposit: 20, cond: 'Like new', spot: 'Grainger Library', owner: 'priyak3', rating: 4.9, reviews: 14, desc: 'Charged, with cable. Allowed in most MATH and STAT exams. Good for finals week.' },
+    { id: 's2', title: 'Stewart Calculus, 8th ed. (MATH 241)', cat: 'Textbooks', mode: 'lease', price: 25, per: 'semester', deposit: 15, cond: 'Good', spot: 'Illini Union', owner: 'dchen12', rating: 4.7, reviews: 9, desc: 'Covers MATH 221, 231 and 241. Some highlighting in chapters 12 to 14.' },
+    { id: 's3', title: 'Hybrid commuter bike with U-lock', cat: 'Bikes', mode: 'rent', price: 18, per: 'week', deposit: 60, cond: 'Good', spot: 'Ikenberry Commons', owner: 'marcog2', rating: 4.8, reviews: 21, desc: '18-speed, medium frame, lights included. Registered with campus bike registry.' },
+    { id: 's4', title: 'Mini fridge, 3.2 cu ft', cat: 'Appliances', mode: 'lease', price: 40, per: 'semester', deposit: 30, cond: 'Good', spot: 'ISR lobby', owner: 'aisha_r', rating: 5.0, reviews: 6, desc: 'Fits University Housing size limits. Small freezer shelf. Cleaned before every handoff.' },
+    { id: 's5', title: 'Cordless drill and bit set', cat: 'Tools', mode: 'rent', price: 5, per: 'day', deposit: 25, cond: 'Good', spot: 'Siebel Center atrium', owner: 'tomw4', rating: 4.6, reviews: 11, desc: '20V drill, two batteries, 30-piece bit set. Handy for move-in furniture.' },
+    { id: 's6', title: 'ECE 110 lab kit and breadboard', cat: 'Electronics', mode: 'borrow', price: 0, per: 'day', deposit: 10, cond: 'Fair', spot: 'Grainger Library', owner: 'nlee27', rating: 4.5, reviews: 4, desc: 'Breadboard, jumper wires, resistor pack and a multimeter. Free to borrow for a lab week.' },
+    { id: 's7', title: 'Rice cooker, 6 cup', cat: 'Appliances', mode: 'rent', price: 6, per: 'week', deposit: 15, cond: 'Like new', spot: 'Illini Union', owner: 'yukit5', rating: 4.9, reviews: 17, desc: 'Popular with exchange students here for one term. Includes paddle and measuring cup.' },
+    { id: 's8', title: 'Campbell Biology, 12th ed. (MCB 150)', cat: 'Textbooks', mode: 'lease', price: 30, per: 'semester', deposit: 20, cond: 'Like new', spot: 'Main Library', owner: 'sofiam8', rating: 4.8, reviews: 7, desc: 'No writing inside. Access code not included.' },
+    { id: 's9', title: 'Winter coat, men\'s medium', cat: 'Other', mode: 'borrow', price: 0, per: 'day', deposit: 0, cond: 'Good', spot: 'ISR lobby', owner: 'jpatel9', rating: 4.7, reviews: 5, desc: 'Free to borrow for visiting or exchange students who need one for a few weeks of Illinois winter.' },
+    { id: 's10', title: 'Portable projector, 1080p', cat: 'Electronics', mode: 'rent', price: 8, per: 'day', deposit: 40, cond: 'Like new', spot: 'Illini Union', owner: 'dchen12', rating: 4.7, reviews: 9, desc: 'HDMI and USB-C. Works for RSO meetings and movie nights.' },
+    { id: 's11', title: 'Casio fx-991EX scientific calculator', cat: 'Calculators', mode: 'borrow', price: 0, per: 'day', deposit: 5, cond: 'Good', spot: 'Grainger Library', owner: 'priyak3', rating: 4.9, reviews: 14, desc: 'Non-graphing, allowed in PHYS 211 and CHEM 102 exams.' },
+    { id: 's12', title: 'Vacuum cleaner, upright', cat: 'Appliances', mode: 'rent', price: 4, per: 'day', deposit: 20, cond: 'Good', spot: 'ARC front desk', owner: 'marcog2', rating: 4.8, reviews: 21, desc: 'For move-out cleaning. Bagless, emptied before handoff.' }
+  ];
+
+  var KEY = 'quadshare-v1';
+  var S = { user: null, listings: [], requests: [], removed: [] };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var p = JSON.parse(raw); for (var k in S) if (p[k] !== undefined) S[k] = p[k]; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  var F = { q: '', mode: 'all', cat: 'All', sort: 'new' };
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function all() { return S.listings.concat(SEED).filter(function (l) { return S.removed.indexOf(l.id) < 0; }); }
+  function find(id) { return all().filter(function (l) { return l.id === id; })[0]; }
+  function priceLabel(l) { return l.mode === 'borrow' ? 'Free' : '$' + l.price + '<small> / ' + l.per + '</small>'; }
+  function modePill(l) { return l.mode === 'borrow' ? '<span class="pill good">Borrow</span>' : l.mode === 'lease' ? '<span class="pill warn">Lease</span>' : '<span class="pill">Rent</span>'; }
+  function ratingLabel(l) { return l.reviews ? '★ ' + Number(l.rating).toFixed(1) + ' (' + l.reviews + ')' : 'New lender'; }
+  function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function addDays(n) { var d = new Date(); d.setDate(d.getDate() + n); return iso(d); }
+  function days(a, b) { return Math.round((new Date(b + 'T00:00') - new Date(a + 'T00:00')) / 864e5); }
+  function nice(s) { return new Date(s + 'T00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
+  function cost(l, a, b) {
+    var n = Math.max(1, days(a, b));
+    if (l.mode === 'borrow') return 0;
+    if (l.per === 'semester') return l.price;
+    if (l.per === 'week') return l.price * Math.ceil(n / 7);
+    return l.price * n;
+  }
+  function activeReq(id) { return S.requests.filter(function (r) { return r.itemId === id && r.status === 'requested'; })[0]; }
+  function toast(msg) { var t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 2800); }
+
+  /* header */
+  function renderWho() {
+    $('who').innerHTML = S.user
+      ? '<span>' + esc(S.user.netid) + ' · verified</span><button class="btn small" data-act="list">List an item</button><button class="btn ghost small" data-act="signout">Sign out</button>'
+      : '<button class="btn ghost small" data-act="verify">Verify email</button><button class="btn small" data-act="list">List an item</button>';
+  }
+
+  /* browse */
+  function renderChips() {
+    $('modeChips').innerHTML = Object.keys(MODES).map(function (m) { return '<button class="chip" data-mode="' + m + '" aria-pressed="' + (F.mode === m) + '">' + MODES[m] + '</button>'; }).join('');
+    $('catChips').innerHTML = ['All'].concat(CATS).map(function (c) { return '<button class="chip" data-cat="' + c + '" aria-pressed="' + (F.cat === c) + '">' + c + '</button>'; }).join('');
+  }
+  function renderGrid() {
+    var q = F.q.trim().toLowerCase();
+    var items = all().filter(function (l) {
+      return (F.mode === 'all' || l.mode === F.mode) && (F.cat === 'All' || l.cat === F.cat) &&
+        (!q || (l.title + ' ' + l.desc + ' ' + l.cat).toLowerCase().indexOf(q) >= 0);
+    });
+    if (F.sort === 'low') items.sort(function (a, b) { return a.price - b.price; });
+    if (F.sort === 'top') items.sort(function (a, b) { return (b.rating || 0) - (a.rating || 0); });
+    $('count').textContent = items.length + (items.length === 1 ? ' item' : ' items') + ' available near campus';
+    $('grid').innerHTML = items.length ? items.map(function (l) {
+      var r = activeReq(l.id);
+      return '<button class="card" data-item="' + l.id + '"><div class="tile t' + (CATS.indexOf(l.cat) % 4) + '">' + modePill(l) +
+        '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[l.cat] + '</svg></div><div class="body"><h3>' + esc(l.title) + '</h3>' +
+        '<div class="price">' + priceLabel(l) + '</div>' +
+        '<div class="meta">' + esc(l.spot) + ' · ' + ratingLabel(l) + '</div>' +
+        (r ? '<div><span class="pill warn">Requested by you</span></div>' : '') + '</div></button>';
+    }).join('') : '<div class="empty" style="grid-column:1/-1">Nothing matches. Try another category or clear the search.</div>';
+  }
+
+  /* my items */
+  function renderMine() {
+    $('myRentals').innerHTML = S.requests.length ? S.requests.map(function (r) {
+      var acts = r.status === 'requested'
+        ? '<span class="pill warn">Requested</span><button class="btn small" data-return="' + r.id + '">Mark returned</button><button class="btn ghost small" data-cancel="' + r.id + '">Cancel</button>'
+        : '<span class="pill good">Returned</span><span class="stars" aria-label="Rate ' + esc(r.owner) + '">' + [1, 2, 3, 4, 5].map(function (n) { return '<button class="' + (n <= (r.rating || 0) ? 'on' : '') + '" data-rate="' + r.id + ':' + n + '" aria-label="' + n + ' stars">★</button>'; }).join('') + '</span>';
+      return '<div class="rowitem"><div><b>' + esc(r.title) + '</b><span class="meta">' + nice(r.start) + ' to ' + nice(r.end) + ' · from ' + esc(r.owner) + ' · $' + r.total + (r.deposit ? ' + $' + r.deposit + ' deposit' : '') + '</span></div><div class="acts">' + acts + '</div></div>';
+    }).join('') : '<div class="empty">No rentals yet. Request an item from Browse and it shows up here.</div>';
+    var mine = S.user ? S.listings.filter(function (l) { return l.owner === S.user.netid; }) : [];
+    $('myListings').innerHTML = mine.length ? mine.map(function (l) {
+      return '<div class="rowitem"><div><b>' + esc(l.title) + '</b><span class="meta">' + (l.mode === 'borrow' ? 'Free' : '$' + l.price + ' / ' + l.per) + ' · ' + esc(l.spot) + '</span></div><div class="acts"><button class="btn ghost small" data-remove="' + l.id + '">Remove listing</button></div></div>';
+    }).join('') : '<div class="empty">You have nothing listed. <button class="btn small" data-act="list" style="margin-left:8px">List an item</button></div>';
+  }
+
+  /* dialogs */
+  var dlg = $('dlg');
+  function open(html) { dlg.innerHTML = '<div class="dlg">' + html + '</div>'; if (!dlg.open) dlg.showModal(); }
+  function head(t) { return '<div class="head"><h2>' + t + '</h2><button class="x" data-act="close" aria-label="Close">×</button></div>'; }
+
+  var after = null;
+  function openVerify(next) {
+    after = next || null;
+    open(head('Verify your Illinois email') +
+      '<p class="meta">Only current UIUC students can list or rent. Enter your NetID address.</p>' +
+      '<form id="verifyForm" class="dlg" style="padding:0" novalidate><label class="field">University email<input id="vEmail" type="email" placeholder="netid@illinois.edu" autocomplete="off" required></label>' +
+      '<p class="err" id="vErr" hidden></p><button class="btn" type="submit">Verify and continue</button>' +
+      '<p class="note">Demo: any address ending in @illinois.edu is accepted and no email is sent. A live version would send a one-time code.</p></form>');
+  }
+  function openItem(id) {
+    var l = find(id); if (!l) return;
+    var own = S.user && l.owner === S.user.netid, r = activeReq(id);
+    var html = head(esc(l.title)) + '<div>' + modePill(l) + ' <span class="pill good">Verified student</span></div><p>' + esc(l.desc) + '</p>' +
+      '<dl class="kv"><dt>Rate</dt><dd>' + (l.mode === 'borrow' ? 'Free to borrow' : '$' + l.price + ' per ' + l.per) + '</dd><dt>Deposit</dt><dd>' + (l.deposit ? '$' + l.deposit + ', refunded on return' : 'None') + '</dd><dt>Condition</dt><dd>' + esc(l.cond) + '</dd><dt>Pickup</dt><dd>' + esc(l.spot) + '</dd><dt>Owner</dt><dd>' + esc(l.owner) + ' · ' + ratingLabel(l) + '</dd></dl>';
+    if (own) html += '<p class="note">This is your listing.</p><button class="btn ghost" data-remove="' + l.id + '">Remove listing</button>';
+    else if (r) html += '<p class="note">You requested this for ' + nice(r.start) + ' to ' + nice(r.end) + '. Track it under My items.</p>';
+    else html += '<form id="reqForm" data-id="' + l.id + '" class="dlg" style="padding:0"><div class="two"><label class="field">Pickup date<input id="rStart" type="date" min="' + addDays(0) + '" value="' + addDays(1) + '" required></label><label class="field">Return date<input id="rEnd" type="date" min="' + addDays(1) + '" value="' + addDays(l.per === 'semester' ? 110 : 4) + '" required></label></div><div class="quote" id="quote"></div><p class="err" id="rErr" hidden></p><button class="btn" type="submit">' + (S.user ? 'Request these dates' : 'Verify email to request') + '</button></form>';
+    open(html);
+    if ($('reqForm')) quote();
+  }
+  function quote() {
+    var f = $('reqForm'); if (!f) return;
+    var l = find(f.dataset.id), a = $('rStart').value, b = $('rEnd').value;
+    if (!a || !b || days(a, b) < 1) { $('quote').innerHTML = '<div><span>Pick a return date after pickup.</span></div>'; return false; }
+    var n = days(a, b), c = cost(l, a, b);
+    $('quote').innerHTML = '<div><span>' + n + (n === 1 ? ' day' : ' days') + (l.mode === 'borrow' ? ', free' : l.per === 'semester' ? ', flat semester rate' : l.per === 'week' ? ' (' + Math.ceil(n / 7) + ' wk × $' + l.price + ')' : ' × $' + l.price) + '</span><span>$' + c + '</span></div>' +
+      '<div><span>Refundable deposit</span><span>$' + (l.deposit || 0) + '</span></div><div class="tot"><span>Due at pickup</span><span>$' + (c + (l.deposit || 0)) + '</span></div>';
+    return { a: a, b: b, c: c };
+  }
+  function openList() {
+    if (!S.user) return openVerify(openList);
+    open(head('List an item') + '<form id="listForm" class="dlg" style="padding:0" novalidate>' +
+      '<label class="field">What is it?<input id="lTitle" maxlength="70" placeholder="e.g. TI-84 Plus, MATH 241 textbook" required></label>' +
+      '<div class="two"><label class="field">Category<select id="lCat">' + CATS.map(function (c) { return '<option>' + c + '</option>'; }).join('') + '</select></label>' +
+      '<label class="field">Deal type<select id="lMode"><option value="rent">Rent (short term)</option><option value="lease">Lease for the semester</option><option value="borrow">Lend for free</option></select></label></div>' +
+      '<div class="two" id="lPriceRow"><label class="field">Price ($)<input id="lPrice" type="number" min="1" max="500" step="1" value="5"></label><label class="field">Per<select id="lPer"><option>day</option><option>week</option></select></label></div>' +
+      '<div class="two"><label class="field">Refundable deposit ($)<input id="lDep" type="number" min="0" max="500" step="1" value="10"></label><label class="field">Condition<select id="lCond"><option>Like new</option><option selected>Good</option><option>Fair</option></select></label></div>' +
+      '<label class="field">Pickup spot<select id="lSpot">' + SPOTS.map(function (c) { return '<option>' + c + '</option>'; }).join('') + '</select></label>' +
+      '<label class="field">Description<textarea id="lDesc" rows="3" maxlength="300" placeholder="What is included, any wear, which courses it suits"></textarea></label>' +
+      '<p class="err" id="lErr" hidden></p><button class="btn" type="submit">Publish listing</button></form>');
+  }
+  function syncListForm() {
+    var m = $('lMode').value;
+    $('lPriceRow').hidden = m === 'borrow';
+    $('lPer').innerHTML = m === 'lease' ? '<option>semester</option>' : '<option>day</option><option>week</option>';
+  }
+
+  /* views */
+  function route() {
+    var v = (location.hash || '#browse').slice(1);
+    if (['browse', 'how', 'mine'].indexOf(v) < 0) v = 'browse';
+    ['browse', 'how', 'mine'].forEach(function (n) { $('view-' + n).hidden = n !== v; });
+    $('hero').hidden = v !== 'browse';
+    document.querySelectorAll('[data-nav]').forEach(function (a) { if (a.dataset.nav === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    if (v === 'mine') renderMine();
+  }
+  function refresh() { renderWho(); renderGrid(); renderMine(); }
+
+  /* events */
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('button, a'); if (!t) return;
+    var d = t.dataset;
+    if (d.mode) { F.mode = d.mode; renderChips(); renderGrid(); }
+    else if (d.cat) { F.cat = d.cat; renderChips(); renderGrid(); }
+    else if (d.item) openItem(d.item);
+    else if (d.act === 'close') dlg.close();
+    else if (d.act === 'verify') openVerify();
+    else if (d.act === 'list') openList();
+    else if (d.act === 'signout') { S.user = null; save(); refresh(); toast('Signed out'); }
+    else if (d.remove) { S.listings = S.listings.filter(function (l) { return l.id !== d.remove; }); save(); if (dlg.open) dlg.close(); refresh(); toast('Listing removed'); }
+    else if (d.return) { S.requests.forEach(function (r) { if (r.id === d.return) r.status = 'returned'; }); save(); refresh(); toast('Marked returned. Rate the owner.'); }
+    else if (d.cancel) { S.requests = S.requests.filter(function (r) { return r.id !== d.cancel; }); save(); refresh(); toast('Request cancelled'); }
+    else if (d.rate) { var p = d.rate.split(':'); S.requests.forEach(function (r) { if (r.id === p[0]) r.rating = +p[1]; }); save(); renderMine(); toast('Rating saved'); }
+  });
+  document.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var id = e.target.id;
+    if (id === 'searchForm') { F.q = $('q').value; renderGrid(); $('view-browse').scrollIntoView({ behavior: 'smooth' }); }
+    else if (id === 'verifyForm') {
+      var m = $('vEmail').value.trim().toLowerCase(), ok = /^[a-z][a-z0-9_-]{1,15}@illinois\.edu$/.test(m);
+      if (!ok) { $('vErr').textContent = 'Use your NetID address, like netid@illinois.edu.'; $('vErr').hidden = false; return; }
+      S.user = { email: m, netid: m.split('@')[0] }; save(); dlg.close(); refresh(); toast('Verified as ' + S.user.netid);
+      if (after) { var fn = after; after = null; fn(); }
+    }
+    else if (id === 'reqForm') {
+      var itemId = e.target.dataset.id;
+      if (!S.user) return openVerify(function () { openItem(itemId); });
+      var qv = quote(), l = find(itemId);
+      if (!qv) { $('rErr').textContent = 'The return date must be after the pickup date.'; $('rErr').hidden = false; return; }
+      S.requests.unshift({ id: 'r' + Date.now(), itemId: l.id, title: l.title, owner: l.owner, start: qv.a, end: qv.b, total: qv.c, deposit: l.deposit || 0, status: 'requested', rating: 0 });
+      save(); dlg.close(); refresh(); toast('Request saved. See it under My items.');
+    }
+    else if (id === 'listForm') {
+      var title = $('lTitle').value.trim(), mode = $('lMode').value, price = mode === 'borrow' ? 0 : Math.round(+$('lPrice').value), dep = Math.max(0, Math.round(+$('lDep').value || 0));
+      var err = !title ? 'Give the item a name.' : (mode !== 'borrow' && !(price >= 1)) ? 'Set a price of at least $1, or choose Lend for free.' : '';
+      if (err) { $('lErr').textContent = err; $('lErr').hidden = false; return; }
+      S.listings.unshift({ id: 'u' + Date.now(), title: title, cat: $('lCat').value, mode: mode, price: price, per: $('lPer').value, deposit: dep, cond: $('lCond').value, spot: $('lSpot').value, owner: S.user.netid, rating: 0, reviews: 0, desc: $('lDesc').value.trim() || 'No description added.' });
+      save(); dlg.close(); F.q = ''; $('q').value = ''; F.mode = 'all'; F.cat = 'All'; F.sort = 'new'; $('sort').value = 'new'; renderChips(); refresh(); toast('Listing published');
+    }
+  });
+  document.addEventListener('input', function (e) {
+    if (e.target.id === 'q') { F.q = e.target.value; renderGrid(); }
+    if (e.target.id === 'rStart' || e.target.id === 'rEnd') quote();
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.id === 'sort') { F.sort = e.target.value; renderGrid(); }
+    if (e.target.id === 'lMode') syncListForm();
+  });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  window.addEventListener('hashchange', route);
+
+  renderChips(); refresh(); route();
+})();
+</script>
+</body>
+</html>
